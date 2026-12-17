@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIGIL: Spot the Scam</title>
+<style>
+:root{--bg:#e8eef4;--card:#fff;--ink:#14243b;--blue:#1f5fd0;--ok:#11724a;--bad:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101a2b;--card:#1a2740;--ink:#eaf1fb;--blue:#8cb4ff;--ok:#6fd6a6;--bad:#ff9c94;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:32rem;margin:auto;padding:2rem 1rem}
+h1{margin:0;font-size:2rem}
+.msg{background:var(--card);border-radius:1.2rem 1.2rem 1.2rem .2rem;padding:1.2rem;margin:1.2rem 0;overflow-wrap:anywhere}
+button{font:inherit;font-weight:600;padding:.7rem 1.2rem;margin:0 .5rem .5rem 0;border:2px solid var(--blue);border-radius:.5rem;background:none;color:var(--blue);cursor:pointer}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Spot the Scam</h1>
+<p>A VIGIL awareness game. Read each message and decide: scam or safe?</p>
+<p id="status"></p>
+<div class="msg" id="msg"></div>
+<div id="choices"><button data-a="1">Scam</button><button data-a="0">Safe</button></div>
+<div id="feedback" aria-live="polite"></div>
+<button id="next" hidden>Next message</button>
+</main>
+<script>
+// Sample messages written for this demo. All names and links are made up.
+const Q=[
+["Your bank KYC expires today. Update at http://bank-kyc.example or your account is blocked.",1,"Urgency plus an unfamiliar link. Open your bank’s own app instead."],
+["482913 is your OTP for login. Do not share it with anyone.",0,"A normal OTP notice, if you just tried to log in. Never read it out to anyone."],
+["You received ₹5,000! Enter your UPI PIN to accept the money.",1,"You never need a UPI PIN to receive money."],
+["Class is moved to Room 204 at 2 pm tomorrow.",0,"No link, no money, no request for personal details."],
+["Earn ₹3,000 a day liking videos. Pay a ₹500 registration fee to start.",1,"Real jobs do not charge you to start."]
+];
+let i=0,score=0;
+const $=id=>document.getElementById(id);
+function show(){
+  $("status").textContent=`Message ${i+1} of ${Q.length}. Score: ${score}`;
+  $("msg").textContent=Q[i][0];
+  $("feedback").textContent="";
+  $("choices").hidden=false;
+  $("next").hidden=true;
+}
+$("choices").onclick=e=>{
+  if(!e.target.dataset.a)return;
+  const right=+e.target.dataset.a===Q[i][1];
+  if(right)score++;
+  $("feedback").innerHTML=`<p class="${right?"ok":"bad"}"><b>${right?"Correct.":"Not quite."}</b> ${Q[i][2]}</p>`;
+  $("status").textContent=`Message ${i+1} of ${Q.length}. Score: ${score}`;
+  $("choices").hidden=true;
+  $("next").hidden=false;
+  $("next").textContent=i===Q.length-1?"See result":"Next message";
+};
+$("next").onclick=()=>{
+  if(i<Q.length){i++}
+  if(i<Q.length)return show();
+  if(i===Q.length){
+    const rank=score===5?"Scam Spotter":score>=3?"Alert Learner":"Keep Practising";
+    $("status").textContent="";
+    $("msg").textContent=`You scored ${score} of ${Q.length}. Badge: ${rank}`;
+    $("feedback").textContent="";
+    $("next").textContent="Play again";
+    i++;
+  } else {i=0;score=0;show()}
+};
+show();
+</script>
+</body>
+</html>
