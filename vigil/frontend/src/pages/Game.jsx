@@ -6,6 +6,33 @@ import Channel from '../components/Channel.jsx';
 import Timer from '../components/Timer.jsx';
 import RedFlagHunt from '../components/RedFlagHunt.jsx';
 
+// Plays one scenario to its end through the real API. mode 'correct' tries each choice and keeps the safe one,
+// mode 'random' picks any choice and follows the scam to its next stage.
+async function playScenario(sc, startStage, startChoices, startSteps, mode) {
+  let stage = startStage;
+  let choices = startChoices;
+  const steps = [...startSteps];
+  for (let guard = 0; guard < 10; guard++) {
+    let pick = null;
+    let resp = null;
+    if (mode === 'correct') {
+      for (const c of choices) {
+        const r = await postAnswer({ scenarioId: sc.id, stage, choiceId: c.id, timedOut: false });
+        if (r.safe) { pick = c; resp = r; break; }
+      }
+    }
+    if (!pick) {
+      pick = choices[Math.floor(Math.random() * choices.length)];
+      resp = await postAnswer({ scenarioId: sc.id, stage, choiceId: pick.id, timedOut: false });
+    }
+    steps.push({ stage, choiceId: pick.id });
+    if (resp.ended) return steps;
+    stage = resp.nextStage.stage;
+    choices = resp.nextStage.choices;
+  }
+  throw new Error('Auto-fill stopped: a scenario had too many stages.');
+}
+
 export default function Game() {
   const nav = useNavigate();
   const [scenarios, setScenarios] = useState(null);
@@ -90,6 +117,39 @@ export default function Game() {
     }
   }
 
+  // Judge demo: finish every remaining scenario at once, using correct or random answers, then show the results.
+  async function autoFill(mode) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const answers = [...game.answers];
+      let start = game.idx;
+      let resume = null;
+      if (game.phase === 'hunt' || game.phase === 'review' || (game.phase === 'outcome' && p && !p.nextStage)) {
+        answers.push({ scenarioId: sc.id, steps: game.steps, timedOut: game.timedOut });
+        start = game.idx + 1;
+      } else if (game.phase === 'outcome' && p && p.nextStage) {
+        resume = { stage: p.nextStage.stage, choices: p.nextStage.choices, steps: game.steps };
+      } else if (game.stage > 1) {
+        resume = { stage: game.stage, choices: stageData.choices, steps: game.steps };
+      }
+      for (let i = start; i < scenarios.length; i++) {
+        const s = scenarios[i];
+        const r = i === game.idx && resume ? resume : { stage: 1, choices: s.firstStage.choices, steps: [] };
+        const steps = await playScenario(s, r.stage, r.choices, r.steps, mode);
+        answers.push({ scenarioId: s.id, steps, timedOut: false });
+      }
+      const result = await postResults({ answers });
+      saveResults({ answers, result });
+      setGame({ ...game, answers, finished: true, phase: 'done' });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const toggleTimer = () => { const v = !timerOn; setTimerOn(v); saveTimerOn(v); };
   const isLast = game.idx + 1 >= scenarios.length;
 
@@ -112,6 +172,15 @@ export default function Game() {
         <button className="link" onClick={toggleTimer} aria-pressed={timerOn}>
           Pressure timer: {timerOn ? 'on (turn off)' : 'off (turn on)'}
         </button>
+      </div>
+
+      <div className="panel" role="group" aria-label="Demo mode">
+        <p className="label">Demo mode: finish the rest of the game now</p>
+        <div className="actions tight">
+          <button className="btn ghost small-btn" disabled={busy} onClick={() => autoFill('correct')}>Auto-fill: correct answers</button>
+          <button className="btn ghost small-btn" disabled={busy} onClick={() => autoFill('random')}>Auto-fill: random answers</button>
+        </div>
+        {busy && <p className="muted small" role="status">Filling in answers…</p>}
       </div>
 
       {error && <p role="alert" className="error">{error}</p>}
@@ -150,9 +219,7 @@ export default function Game() {
       )}
 
       {game.phase === 'hunt' && p && (
-        <>
-          <RedFlagHunt key={sc.id} seen={seen} flags={p.redFlags || []} onDone={() => setGame({ ...game, phase: 'review' })} />
-        </>
+        <RedFlagHunt key={sc.id} seen={seen} flags={p.redFlags || []} onDone={() => setGame({ ...game, phase: 'review' })} />
       )}
 
       {game.phase === 'review' && p && (

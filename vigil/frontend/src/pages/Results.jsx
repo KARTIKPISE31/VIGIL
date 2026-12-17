@@ -46,12 +46,12 @@ export default function Results() {
         <div className="chart" role="img" aria-label={'Percent handled safely by category: ' + r.categories.map((c) => `${c.category} ${c.percentSafe}%`).join(', ')}>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={r.categories} margin={{ top: 22, right: 8, left: -12, bottom: 4 }}>
-              <CartesianGrid vertical={false} stroke="#C9D1DB" />
-              <XAxis dataKey="category" interval={0} angle={-30} textAnchor="end" height={64} tick={{ fontSize: 12, fill: '#16202E' }} />
-              <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fontSize: 12, fill: '#546174' }} />
-              <Tooltip formatter={(v) => [`${v}%`, 'Handled safely']} />
-              <Bar dataKey="percentSafe" fill="#0B6E8A" radius={[3, 3, 0, 0]} isAnimationActive={false}>
-                <LabelList dataKey="percentSafe" position="top" formatter={(v) => `${v}%`} style={{ fontSize: 12, fill: '#16202E' }} />
+              <CartesianGrid vertical={false} stroke="#294463" />
+              <XAxis dataKey="category" interval={0} angle={-30} textAnchor="end" height={64} tick={{ fontSize: 12, fill: "#E7EDF4" }} />
+              <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fontSize: 12, fill: "#97A9BE" }} />
+              <Tooltip cursor={{ fill: 'rgba(255,255,255,.06)' }} contentStyle={{ background: '#13283F', border: '1px solid #294463', color: '#E7EDF4' }} labelStyle={{ color: '#E7EDF4' }} itemStyle={{ color: '#E7EDF4' }} formatter={(v) => [`${v}%`, 'Handled safely']} />
+              <Bar dataKey="percentSafe" fill="#FFB400" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                <LabelList dataKey="percentSafe" position="top" formatter={(v) => `${v}%`} style={{ fontSize: 12, fill: "#E7EDF4" }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

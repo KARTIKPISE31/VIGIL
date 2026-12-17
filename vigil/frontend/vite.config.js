@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Port is fixed because the backend only allows http://localhost:5173 (CORS).
+// Port is fixed because the backend only allows http://localhost:5555 (CORS).
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, strictPort: true },
+  server: { port: 5555, strictPort: true },
 });
