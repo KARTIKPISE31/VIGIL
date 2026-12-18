@@ -132,6 +132,7 @@ export default function Home() {
           </p>
           <div className="actions">
             <button className="btn big" onClick={start}>Start the game</button>
+            <Link className="btn ghost" to="/practice">Practice arena</Link>
             <Link className="btn ghost" to="/recovery">Been scammed? Recovery drill</Link>
           </div>
         </div>

@@ -3,6 +3,8 @@ import Home from './pages/Home.jsx';
 import Game from './pages/Game.jsx';
 import Results from './pages/Results.jsx';
 import Recovery from './pages/Recovery.jsx';
+import Practice from './pages/Practice.jsx';
+import Session from './pages/Session.jsx';
 
 export default function App() {
   return (
@@ -10,7 +12,8 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="site">
         <Link to="/" className="mark">VIGIL</Link>
-        <nav aria-label="Main">
+        <nav aria-label="Main" className="nav">
+          <NavLink to="/practice">Practice</NavLink>
           <NavLink to="/recovery">Recovery drill</NavLink>
         </nav>
       </header>
@@ -20,6 +23,9 @@ export default function App() {
           <Route path="/play" element={<Game />} />
           <Route path="/results" element={<Results />} />
           <Route path="/recovery" element={<Recovery />} />
+          <Route path="/practice" element={<Practice />} />
+          <Route path="/practice/:id" element={<Session mode="learn" />} />
+          <Route path="/test" element={<Session mode="test" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
